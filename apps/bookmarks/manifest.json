@@ -5,6 +5,7 @@
   "category": "Productivity",
   "icon": "on-icon-bookmark",
   "version": "0.2.6",
+  "runtime": "oniya-host",
   "defaultValue": "",
   "modal": {
     "width": 680,
