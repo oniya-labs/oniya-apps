@@ -5,7 +5,7 @@
   "category": "Privacy",
   "icon": "on-icon-shield-check",
   "runtime": "oniya-rust",
-  "entry": "cookies.html",
+  "entry": "index.html",
   "capabilities": ["cef.cookieManager"],
   "defaultValue": ""
 }

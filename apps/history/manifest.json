@@ -5,7 +5,7 @@
   "category": "Privacy",
   "icon": "on-icon-clock",
   "runtime": "oniya-rust",
-  "entry": "history.html",
+  "entry": "index.html",
   "capabilities": ["tab.onLoadEnd"],
   "defaultValue": ""
 }
