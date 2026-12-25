@@ -204,11 +204,47 @@
     };
     window.__refreshDns = load;
 
-    presetsEl.addEventListener("click", (e) => {
+    const switchResolver = async (val, label) => {
+      const wasConn = isConnected;
+      if (wasConn) {
+        statusEl.textContent = "Disconnecting current DNS...";
+        await fetch("/api/dns/connect", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ connected: false }),
+        }).catch(() => {});
+        syncConnUI({ connected: false, queries: 0, cacheHits: 0 });
+      }
+      statusEl.textContent = wasConn ? `Connecting to ${label || "new DNS"}...` : "Saving...";
+      const r = await fetch("/api/dns/connect", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ connected: wasConn, url: val }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        testResEl.style.color = "#ef4444";
+        testResEl.textContent = (data && data.error) || "Invalid DoH URL.";
+        statusEl.textContent = "Validation failed";
+        return false;
+      }
+      await load();
+      testResEl.style.color = "#10b981";
+      testResEl.textContent = wasConn ? `Reconnected to ${label || "new DNS"}.` : "Resolver saved.";
+      statusEl.textContent = wasConn ? "DoH connected (live)" : "Saved (disconnected)";
+      return true;
+    };
+
+    presetsEl.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-url]");
       if (!b) return;
-      urlInp.value = b.dataset.url;
+      const nextUrl = b.dataset.url;
+      const changed = urlInp.value.trim() !== nextUrl;
+      urlInp.value = nextUrl;
       syncPresets();
+      if (isConnected && changed) {
+        await switchResolver(nextUrl, b.textContent);
+      }
     });
     urlInp.addEventListener("input", syncPresets);
 
@@ -269,23 +305,8 @@
       const btn = document.getElementById("dns-save");
       const val = urlInp.value.trim();
       btn.disabled = true;
-      statusEl.textContent = "Saving...";
       try {
-        const r = await fetch("/api/plugins/toggle", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ id: "dns_doh", value: val }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          testResEl.style.color = "#ef4444";
-          testResEl.textContent = (data && data.error) || "Invalid DoH URL.";
-          statusEl.textContent = "Validation failed";
-        } else {
-          testResEl.style.color = "#10b981";
-          testResEl.textContent = isConnected ? "Resolver saved and applied live." : "Resolver saved.";
-          statusEl.textContent = isConnected ? "DoH connected (live)" : "Saved (disconnected)";
-        }
+        await switchResolver(val, "custom DNS");
       } finally {
         btn.disabled = false;
       }
