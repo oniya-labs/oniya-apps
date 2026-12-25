@@ -72,6 +72,16 @@
       "version": "0.2.6",
       "defaultValue": "",
       "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/bookmarks/manifest.json"
+    },
+    {
+      "id": "storage",
+      "name": "Persistent Storage",
+      "description": "Persist localStorage, IndexedDB, cache, and site data across restarts.",
+      "category": "Privacy",
+      "icon": "on-icon-database",
+      "version": "0.2.6",
+      "defaultValue": "",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/storage/manifest.json"
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "id": "storage",
+  "name": "Persistent Storage",
+  "description": "Persist localStorage, IndexedDB, cache, and site data across restarts.",
+  "category": "Privacy",
+  "icon": "on-icon-database",
+  "version": "0.2.6",
+  "runtime": "oniya-host",
+  "persistStorage": true,
+  "defaultValue": "",
+  "modal": {
+    "width": 560,
+    "height": 420
+  },
+  "entry": "index.html"
+}

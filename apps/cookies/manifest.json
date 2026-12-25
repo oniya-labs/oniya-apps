@@ -8,7 +8,7 @@
   "entry": "index.html",
   "preRun": "cookies_refresh",
   "allowCookies": true,
-  "persistCookies": true,
+  "persistCookies": false,
   "modal": {
     "width": 720,
     "height": 520,
