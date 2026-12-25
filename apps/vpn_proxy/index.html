@@ -89,6 +89,13 @@
     .vpn-btn.danger { color: #ef4444; border-color: color-mix(in srgb, #ef4444 40%, transparent); }
     .vpn-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, #ef4444 12%, transparent); }
     .vpn-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .vpn-backends { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .vpn-bk { padding: 10px 11px; border-radius: 9px; background: var(--br-bar); border: 1px solid var(--br-border); display: flex; flex-direction: column; gap: 6px; }
+    .vpn-bk-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .vpn-bk-top strong { font-size: 12px; font-weight: 600; }
+    .vpn-bk-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, #10b981 16%, transparent); color: #10b981; }
+    .vpn-bk-tag.miss { background: color-mix(in srgb, #94a3b8 14%, transparent); color: var(--br-muted); }
+    .vpn-bk-sub { font-size: 10.5px; color: var(--br-muted); line-height: 1.3; }
     #vpn-test-res { font-size: 11.5px; color: var(--br-muted); min-height: 16px; }
     #vpn-foot { flex: 0 0 32px; padding: 0 16px; border-top: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--br-muted); }
   </style>
@@ -122,12 +129,48 @@
   </div>
   <div class="vpn-body">
     <div class="vpn-card">
+      <div>
+        <div class="vpn-k">Free Built-in Backends (Auto-Start &amp; Connect)</div>
+        <div class="vpn-sub">Click <strong>Start &amp; Connect</strong> to launch and route traffic automatically.</div>
+      </div>
+      <div class="vpn-backends">
+        <div class="vpn-bk">
+          <div class="vpn-bk-top"><strong>Cloudflare WARP</strong><span id="bk-warp-tag" class="vpn-bk-tag miss">Checking...</span></div>
+          <div class="vpn-bk-sub">Fast WireGuard tunnel on <code>:40000</code></div>
+          <button id="bk-warp-btn" class="vpn-btn primary" style="height:28px;font-size:11.5px;justify-content:center" type="button">Start &amp; Connect</button>
+        </div>
+        <div class="vpn-bk">
+          <div class="vpn-bk-top"><strong>Tor Network</strong><span id="bk-tor-tag" class="vpn-bk-tag miss">Checking...</span></div>
+          <div class="vpn-bk-sub">Onion anonymity circuit on <code>:9050</code></div>
+          <button id="bk-tor-btn" class="vpn-btn primary" style="height:28px;font-size:11.5px;justify-content:center" type="button">Start &amp; Connect</button>
+        </div>
+      </div>
+    </div>
+    <div class="vpn-card">
       <div class="vpn-row">
         <div>
           <div class="vpn-k">SOCKS5 / HTTP Tunnel</div>
           <div id="vpn-conn-sub" class="vpn-sub">Disconnected — traffic goes directly without an upstream proxy.</div>
         </div>
         <button id="vpn-connect" class="vpn-btn primary" type="button">Connect Proxy</button>
+      </div>
+    </div>
+    <div class="vpn-card">
+      <div>
+        <div class="vpn-k">Free Built-in Backends (Auto-Start &amp; Connect)</div>
+        <div class="vpn-sub">Click <strong>Start &amp; Connect</strong> to launch and route traffic automatically.</div>
+      </div>
+      <div class="vpn-backends">
+        <div class="vpn-bk">
+          <div class="vpn-bk-top"><strong>Cloudflare WARP</strong><span id="bk-warp-tag" class="vpn-bk-tag miss">Checking...</span></div>
+          <div class="vpn-bk-sub">Fast WireGuard tunnel on <code>:40000</code></div>
+          <button id="bk-warp-btn" class="vpn-btn primary" style="height:28px;font-size:11.5px;justify-content:center" type="button">Start &amp; Connect</button>
+        </div>
+        <div class="vpn-bk">
+          <div class="vpn-bk-top"><strong>Tor Network</strong><span id="bk-tor-tag" class="vpn-bk-tag miss">Checking...</span></div>
+          <div class="vpn-bk-sub">Onion anonymity circuit on <code>:9050</code></div>
+          <button id="bk-tor-btn" class="vpn-btn primary" style="height:28px;font-size:11.5px;justify-content:center" type="button">Start &amp; Connect</button>
+        </div>
       </div>
     </div>
     <div class="vpn-card">
@@ -189,6 +232,62 @@
         statsEl.textContent = `${st.connections || 0} connections`;
       }
     };
+    const loadBackends = async () => {
+      const b = await fetch("/api/vpn/backends").then((r) => r.json()).catch(() => null);
+      if (!b) return;
+      for (const [key, info] of [["warp", b.warp], ["tor", b.tor]]) {
+        const tag = document.getElementById(`bk-${key}-tag`);
+        const btn = document.getElementById(`bk-${key}-btn`);
+        if (!tag || !btn || !info) continue;
+        if (info.running) {
+          tag.textContent = "Running"; tag.classList.remove("miss");
+          btn.textContent = "Connect"; btn.dataset.cmd = "";
+        } else if (info.installed) {
+          tag.textContent = "Ready"; tag.classList.remove("miss");
+          btn.textContent = "Start & Connect"; btn.dataset.cmd = "";
+        } else {
+          tag.textContent = "Not installed"; tag.classList.add("miss");
+          btn.textContent = "Copy Install Cmd"; btn.dataset.cmd = info.installCmd || "";
+        }
+      }
+    };
+    const startBackend = async (backend, btn) => {
+      const cmd = btn.dataset.cmd;
+      if (cmd) {
+        await navigator.clipboard.writeText(cmd).catch(() => {});
+        testResEl.style.color = "var(--br-muted)";
+        testResEl.textContent = `Copied: ${cmd} (run in terminal, then click Start & Connect).`;
+        statusEl.textContent = "Install command copied";
+        return;
+      }
+      btn.disabled = true;
+      statusEl.textContent = `Starting ${backend.toUpperCase()}...`;
+      testResEl.style.color = "var(--br-muted)";
+      testResEl.textContent = `Spawning ${backend.toUpperCase()} tunnel and connecting...`;
+      try {
+        const r = await fetch("/api/vpn/start", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ backend }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.ok) {
+          testResEl.style.color = "#ef4444";
+          testResEl.textContent = (data && data.error) || `Failed to start ${backend}.`;
+          statusEl.textContent = "Failed";
+        } else {
+          await load();
+          await loadBackends();
+          testResEl.style.color = "#10b981";
+          testResEl.textContent = `${backend.toUpperCase()} started and connected.`;
+          statusEl.textContent = "Proxy connected (live)";
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    document.getElementById("bk-warp-btn").addEventListener("click", (e) => startBackend("warp", e.currentTarget));
+    document.getElementById("bk-tor-btn").addEventListener("click", (e) => startBackend("tor", e.currentTarget));
     const load = async () => {
       window.__syncVpnTheme && window.__syncVpnTheme();
       const st = await fetch("/api/vpn/status").then((r) => r.json()).catch(() => null);
@@ -197,6 +296,7 @@
         urlInp.value = st.url || "socks5://127.0.0.1:1080";
         syncPresets();
       }
+      loadBackends();
     };
     window.__refreshVpn = load;
 
