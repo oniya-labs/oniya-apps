@@ -93,7 +93,7 @@
       <span>Persistent Storage</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px">
-      <button id="st-restart" class="st-btn primary" type="button"><i class="on-icon on-icon-refresh" style="--on-icon-size:13px" aria-hidden="true"></i> Restart Browser</button>
+      <button id="st-restart" class="st-btn primary" type="button" hidden><i class="on-icon on-icon-refresh" style="--on-icon-size:13px" aria-hidden="true"></i> Restart Browser</button>
       <button id="st-close" class="st-btn" type="button" style="width:28px;padding:0;justify-content:center;border:0" title="Close (Esc)"><i class="on-icon on-icon-x" style="--on-icon-size:16px" aria-hidden="true"></i></button>
     </div>
   </div>
@@ -142,6 +142,7 @@
       const pill = document.getElementById("st-mode");
       pill.textContent = d.activePersistent ? "Persistent" : "Ephemeral";
       pill.classList.toggle("warn", !d.activePersistent);
+      document.getElementById("st-restart").hidden = !d.pendingRestart;
       document.getElementById("st-banner").hidden = !d.pendingRestart;
       document.getElementById("st-path").textContent = d.path || "profile/";
       document.getElementById("sz-total").textContent = fmt(d.totalBytes || 0);
