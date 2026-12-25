@@ -1,0 +1,14 @@
+{
+  "id": "bookmarks",
+  "name": "Bookmarks",
+  "description": "Save & organize bookmarks with a URL bar icon and bookmark toolbar.",
+  "category": "Productivity",
+  "icon": "on-icon-bookmark",
+  "version": "0.2.6",
+  "defaultValue": "",
+  "modal": {
+    "width": 680,
+    "height": 480
+  },
+  "entry": "index.html"
+}

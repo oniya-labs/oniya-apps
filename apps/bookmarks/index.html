@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" data-on-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/assets/oniya.css" />
+  <link rel="stylesheet" href="/assets/oniya-themes.css" />
+  <link rel="stylesheet" href="/assets/oniya-icons-full-duotone.css" />
+  <title>Bookmarks</title>
+  <style>
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/dm-sans-400.woff2") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/dm-sans-500.woff2") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/dm-sans-600.woff2") format("woff2"); }
+    :root {
+      --br-strip: #111318;
+      --br-bar: #181b22;
+      --br-omni: #232730;
+      --br-card: color-mix(in oklch, var(--br-bar) 68%, var(--br-omni) 32%);
+      --br-border: var(--on-border, rgba(255,255,255,0.08));
+      --br-border-strong: rgba(255,255,255,0.14);
+      --br-fg: var(--on-fg, #f1f5f9);
+      --br-muted: var(--on-fg-muted, #94a3b8);
+      --br-accent: var(--on-accent, #3b82f6);
+      --br-accent-fg: var(--on-accent-fg, #ffffff);
+      --br-hover: rgba(255,255,255,0.07);
+    }
+    html[data-on-theme="light"] {
+      --br-strip: #eef0f3;
+      --br-bar: #ffffff;
+      --br-omni: #f1f3f5;
+      --br-card: color-mix(in oklch, var(--br-bar) 72%, var(--br-strip) 28%);
+      --br-border: rgba(15,23,42,0.09);
+      --br-border-strong: rgba(15,23,42,0.16);
+      --br-fg: #0f172a;
+      --br-muted: #64748b;
+      --br-accent: #2563eb;
+      --br-hover: rgba(15,23,42,0.06);
+    }
+    html[data-accent="none"] { --br-accent: #64748b; --br-accent-fg: #ffffff; }
+    html[data-accent="zinc"] { --br-accent: #52525b; --br-accent-fg: #ffffff; }
+    html[data-on-preset] {
+      --br-strip: var(--on-bg);
+      --br-bar: var(--on-surface);
+      --br-omni: var(--on-surface-muted);
+      --br-card: color-mix(in oklch, var(--on-surface) 78%, var(--on-surface-muted) 22%);
+      --br-border: var(--on-border);
+      --br-border-strong: color-mix(in oklch, var(--on-border) 80%, var(--on-fg) 20%);
+      --br-fg: var(--on-fg);
+      --br-muted: var(--on-fg-muted);
+      --br-accent: var(--on-accent);
+      --br-accent-fg: var(--on-accent-fg);
+      --br-hover: color-mix(in oklch, var(--on-fg) 8%, transparent);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100vh; font-family: "DM Sans", system-ui, sans-serif; background: var(--br-bar); color: var(--br-fg); overflow: hidden; }
+    body { display: flex; flex-direction: column; border: 1px solid var(--br-border-strong); }
+    button, input { font-family: inherit; }
+    #bm-head { flex: 0 0 48px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: move; user-select: none; }
+    .bm-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+    .bm-head-act { display: flex; align-items: center; gap: 8px; }
+    .bm-bar-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--br-muted); cursor: pointer; }
+    .bm-bar-toggle .on-switch { transform: scale(0.84); transform-origin: right center; }
+    .bm-ctrl { flex: 0 0 auto; padding: 10px 14px; border-bottom: 1px solid var(--br-border); display: flex; flex-direction: column; gap: 8px; }
+    .bm-search-row { display: flex; align-items: center; gap: 8px; }
+    .bm-search-wrap { position: relative; flex: 1; display: flex; align-items: center; }
+    .bm-search-wrap > i { position: absolute; left: 10px; color: var(--br-muted); pointer-events: none; }
+    #bm-search { width: 100%; height: 32px; padding: 0 10px 0 30px; font-size: 12px; border-radius: 8px; background: var(--br-omni); border: 1px solid var(--br-border); color: var(--br-fg); outline: none; }
+    #bm-search:focus { border-color: var(--br-accent); }
+    .bm-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .bm-pill { border: 1px solid var(--br-border); background: var(--br-omni); color: var(--br-muted); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 500; cursor: pointer; }
+    .bm-pill[data-active="true"] { background: var(--br-accent); color: var(--br-accent-fg); border-color: transparent; font-weight: 600; }
+    #bm-list { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+    .bm-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--br-card); border: 1px solid var(--br-border); }
+    .bm-item:hover { border-color: var(--br-border-strong); }
+    .bm-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .bm-fav { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; object-fit: contain; }
+    .bm-fav-fb { width: 26px; height: 26px; border-radius: 7px; background: color-mix(in oklch, var(--br-accent) 13%, var(--br-bar)); color: var(--br-accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .bm-info { min-width: 0; flex: 1; }
+    .bm-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bm-url { font-size: 11px; color: var(--br-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .bm-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .bm-btn { height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--br-border); background: transparent; color: var(--br-fg); font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .bm-btn:hover { background: var(--br-hover); }
+    .bm-btn.primary { background: var(--br-accent); border-color: var(--br-accent); color: var(--br-accent-fg); }
+    .bm-btn.danger:hover { color: #ef4444; border-color: color-mix(in oklch, #ef4444 45%, transparent); background: color-mix(in oklch, #ef4444 10%, transparent); }
+    #bm-foot { flex: 0 0 32px; padding: 0 14px; border-top: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--br-muted); }
+    .bm-empty { text-align: center; padding: 42px 20px; color: var(--br-muted); font-size: 12.5px; }
+  </style>
+  <script>
+    fetch("/api/prefs").then(r => r.json()).then(p => {
+      const d = document.documentElement;
+      d.setAttribute("data-on-theme", p.dark === false ? "light" : "dark");
+      d.setAttribute("data-accent", p.accent || "none");
+      if (["blue","emerald","violet","rose","amber"].includes(p.accent)) d.setAttribute("data-on-palette", p.accent);
+      if (p.preset && p.preset !== "none") d.setAttribute("data-on-preset", p.preset);
+    }).catch(() => {});
+  </script>
+</head>
+<body>
+  <div id="bm-head">
+    <div class="bm-title">
+      <i class="on-icon on-icon-bookmark" style="--on-icon-size:16px;color:var(--br-accent)" aria-hidden="true"></i>
+      <span>Bookmarks</span>
+    </div>
+    <div class="bm-head-act">
+      <label class="bm-bar-toggle" title="Show Bookmark Toolbar">
+        <span>Show Bar</span>
+        <input id="chk-bar" class="on-switch" type="checkbox" />
+      </label>
+      <button id="bm-add-cur" class="bm-btn primary" type="button" title="Bookmark current tab"><i class="on-icon on-icon-bookmark-plus" style="--on-icon-size:13px" aria-hidden="true"></i> Add Current</button>
+      <button id="bm-close" class="bm-btn" type="button" style="width:28px;padding:0;justify-content:center;border:0" title="Close (Esc)"><i class="on-icon on-icon-x" style="--on-icon-size:16px" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="bm-ctrl">
+    <div class="bm-search-row">
+      <div class="bm-search-wrap">
+        <i class="on-icon on-icon-search" style="--on-icon-size:13px" aria-hidden="true"></i>
+        <input id="bm-search" type="text" placeholder="Search bookmarks by title, URL, or folder..." autocomplete="off" />
+      </div>
+      <button id="bm-export" class="bm-btn" type="button" title="Copy bookmarks JSON"><i class="on-icon on-icon-download" style="--on-icon-size:12px" aria-hidden="true"></i> Export</button>
+      <button id="bm-clear" class="bm-btn danger" type="button">Clear All</button>
+    </div>
+    <div id="bm-folders" class="bm-pills"></div>
+  </div>
+  <div id="bm-list"></div>
+  <div id="bm-foot">
+    <span id="bm-count">0 bookmarks</span>
+    <span id="bm-status"></span>
+  </div>
+  <script type="module">
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    let items = [], query = "", folder = "All";
+    const statusEl = document.getElementById("bm-status");
+    const setStatus = (t) => { statusEl.textContent = t; if (t) setTimeout(() => { if (statusEl.textContent === t) statusEl.textContent = ""; }, 2200); };
+
+    const renderFolders = () => {
+      const folders = ["All", ...Array.from(new Set(items.map(i => i.folder || "Bar").filter(Boolean)))];
+      if (!folders.includes(folder)) folder = "All";
+      document.getElementById("bm-folders").innerHTML = folders.map(f =>
+        `<button class="bm-pill" type="button" data-folder="${esc(f)}" data-active="${f === folder}">${esc(f)}</button>`
+      ).join("");
+    };
+
+    const render = () => {
+      renderFolders();
+      const q = query.trim().toLowerCase();
+      const filtered = items.filter(i => {
+        if (folder !== "All" && (i.folder || "Bar") !== folder) return false;
+        if (!q) return true;
+        return [i.title, i.url, i.folder].some(v => String(v || "").toLowerCase().includes(q));
+      });
+      document.getElementById("bm-count").textContent = `${filtered.length} of ${items.length} bookmark${items.length === 1 ? "" : "s"}`;
+      const listEl = document.getElementById("bm-list");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="bm-empty">${items.length ? "No matching bookmarks." : "No bookmarks yet. Click the bookmark icon in the URL bar or <strong>Add Current</strong> above."}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(i => {
+        let fav = `<span class="bm-fav-fb"><i class="on-icon on-icon-bookmark" style="--on-icon-size:13px" aria-hidden="true"></i></span>`;
+        try {
+          const u = new URL(i.url);
+          if (u.protocol.startsWith("http")) {
+            fav = `<span class="bm-fav-fb"><img class="bm-fav" src="${esc(u.origin)}/favicon.ico" alt="" onerror="this.remove()" /></span>`;
+          }
+        } catch {}
+        return `<div class="bm-item" data-id="${esc(i.id)}">
+          <div class="bm-main">
+            ${fav}
+            <div class="bm-info">
+              <div class="bm-name">${esc(i.title || i.url)}</div>
+              <div class="bm-url">${esc(i.url)}</div>
+            </div>
+          </div>
+          <div class="bm-actions">
+            <button class="bm-btn bm-open" type="button" title="Open in new tab">Open</button>
+            <button class="bm-btn bm-copy" type="button" title="Copy URL">Copy</button>
+            <button class="bm-btn danger bm-del" type="button" title="Delete"><i class="on-icon on-icon-x" style="--on-icon-size:12px" aria-hidden="true"></i></button>
+          </div>
+        </div>`;
+      }).join("");
+    };
+
+    const load = async () => {
+      const data = await fetch("/api/bookmarks").then(r => r.json()).catch(() => ({ items: [], showBar: true }));
+      items = data.items || [];
+      document.getElementById("chk-bar").checked = data.showBar !== false;
+      render();
+    };
+
+    document.getElementById("chk-bar").addEventListener("change", async (e) => {
+      await fetch("/api/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bookmarkBar: e.target.checked }) }).catch(() => {});
+      setStatus(e.target.checked ? "Bookmark bar enabled." : "Bookmark bar hidden.");
+    });
+
+    document.getElementById("bm-add-cur").addEventListener("click", async () => {
+      const tabs = await fetch("/api/tabs").then(r => r.json()).catch(() => []);
+      const cur = tabs.find(t => t.active) || tabs[0];
+      if (!cur || !cur.url) return;
+      const res = await fetch("/api/bookmarks/add", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url: cur.url, title: cur.title || cur.url, folder: folder === "All" ? "Bar" : folder }),
+      }).then(r => r.json()).catch(() => null);
+      if (res && res.items) { items = res.items; render(); setStatus("Bookmarked current tab."); }
+    });
+
+    document.getElementById("bm-search").addEventListener("input", (e) => { query = e.target.value; render(); });
+    document.getElementById("bm-folders").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-folder]");
+      if (b) { folder = b.dataset.folder; render(); }
+    });
+
+    document.getElementById("bm-list").addEventListener("click", async (e) => {
+      const row = e.target.closest("[data-id]");
+      if (!row) return;
+      const bm = items.find(x => x.id === row.dataset.id);
+      if (!bm) return;
+      if (e.target.closest(".bm-open")) {
+        await fetch("/api/tabs/new", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: bm.url }) }).catch(() => {});
+        fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {});
+      } else if (e.target.closest(".bm-copy")) {
+        await navigator.clipboard.writeText(bm.url).catch(() => {});
+        setStatus("Copied URL.");
+      } else if (e.target.closest(".bm-del")) {
+        const res = await fetch("/api/bookmarks/remove", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: bm.id }) }).then(r => r.json()).catch(() => null);
+        if (res && res.items) { items = res.items; render(); setStatus("Removed."); }
+      }
+    });
+
+    document.getElementById("bm-export").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(JSON.stringify(items, null, 2)).catch(() => {});
+      setStatus("Exported JSON to clipboard.");
+    });
+
+    document.getElementById("bm-clear").addEventListener("click", async () => {
+      if (!items.length) return;
+      const res = await fetch("/api/bookmarks/clear", { method: "POST" }).then(r => r.json()).catch(() => null);
+      if (res && res.items) { items = res.items; render(); setStatus("Cleared all bookmarks."); }
+    });
+
+    document.getElementById("bm-close").addEventListener("click", () => fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}));
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}); });
+
+    const head = document.getElementById("bm-head");
+    let drag = null, pend = { x: 0, y: 0 }, busy = false;
+    const flush = () => {
+      if (busy || (!pend.x && !pend.y)) return;
+      const { x, y } = pend; pend = { x: 0, y: 0 }; busy = true;
+      fetch("/api/modal/move?dx=" + x + "&dy=" + y, { method: "POST" }).catch(() => {}).finally(() => { busy = false; flush(); });
+    };
+    head.addEventListener("pointerdown", (e) => { if (e.target.closest("button, label, input")) return; drag = { x: e.screenX, y: e.screenY }; head.setPointerCapture(e.pointerId); });
+    head.addEventListener("pointermove", (e) => { if (!drag) return; pend.x += e.screenX - drag.x; pend.y += e.screenY - drag.y; drag = { x: e.screenX, y: e.screenY }; flush(); });
+    head.addEventListener("pointerup", () => { drag = null; });
+
+    load();
+  </script>
+</body>
+</html>

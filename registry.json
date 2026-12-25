@@ -62,6 +62,16 @@
       "version": "0.2.5",
       "defaultValue": "socks5://127.0.0.1:1080",
       "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/vpn_proxy/manifest.json"
+    },
+    {
+      "id": "bookmarks",
+      "name": "Bookmarks",
+      "description": "Save & organize bookmarks with a URL bar icon and bookmark toolbar.",
+      "category": "Productivity",
+      "icon": "on-icon-bookmark",
+      "version": "0.2.6",
+      "defaultValue": "",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/bookmarks/manifest.json"
     }
   ]
 }
