@@ -1,0 +1,11 @@
+{
+  "id": "cookies",
+  "name": "Cookies Inspector",
+  "version": "0.2.5",
+  "category": "Privacy",
+  "icon": "on-icon-shield-check",
+  "runtime": "oniya-rust",
+  "entry": "cookies.html",
+  "capabilities": ["cef.cookieManager"],
+  "defaultValue": ""
+}

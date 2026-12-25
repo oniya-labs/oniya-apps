@@ -1,0 +1,11 @@
+{
+  "id": "screenshot",
+  "name": "Screenshot",
+  "version": "0.2.5",
+  "category": "Tools",
+  "icon": "on-icon-camera",
+  "runtime": "oniya-rust",
+  "entry": "screenshot.html",
+  "capabilities": ["devtools.captureScreenshot", "fs.write"],
+  "defaultValue": "{\"autoSave\":true,\"saveDir\":\"\"}"
+}

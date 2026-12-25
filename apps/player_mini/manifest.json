@@ -1,0 +1,10 @@
+{
+  "id": "player_mini",
+  "name": "PlayerMini",
+  "version": "0.2.5",
+  "category": "Media",
+  "icon": "on-icon-play",
+  "runtime": "oniya-rust",
+  "capabilities": ["dom.pictureInPicture"],
+  "defaultValue": ""
+}

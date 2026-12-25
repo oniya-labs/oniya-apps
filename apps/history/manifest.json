@@ -1,0 +1,11 @@
+{
+  "id": "history",
+  "name": "Session History",
+  "version": "0.2.5",
+  "category": "Privacy",
+  "icon": "on-icon-clock",
+  "runtime": "oniya-rust",
+  "entry": "history.html",
+  "capabilities": ["tab.onLoadEnd"],
+  "defaultValue": ""
+}

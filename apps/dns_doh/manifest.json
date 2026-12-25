@@ -1,0 +1,10 @@
+{
+  "id": "dns_doh",
+  "name": "DNS over HTTPS",
+  "version": "0.2.5",
+  "category": "Network",
+  "icon": "on-icon-globe",
+  "runtime": "oniya-rust",
+  "capabilities": ["chromium.switch:dns-over-https-mode", "chromium.switch:dns-over-https-templates"],
+  "defaultValue": "https://cloudflare-dns.com/dns-query"
+}

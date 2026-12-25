@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "repository": "oniya-labs/oniya-apps",
+  "minBrowserVersion": "0.2.5",
+  "apps": [
+    {
+      "id": "screenshot",
+      "name": "Screenshot",
+      "description": "Capture region, visible, or full page to PNG.",
+      "category": "Tools",
+      "icon": "on-icon-camera",
+      "version": "0.2.5",
+      "defaultValue": "{\"autoSave\":true,\"saveDir\":\"\"}",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/screenshot/manifest.json"
+    },
+    {
+      "id": "cookies",
+      "name": "Cookies Inspector",
+      "description": "Inspect and clear live session cookies.",
+      "category": "Privacy",
+      "icon": "on-icon-shield-check",
+      "version": "0.2.5",
+      "defaultValue": "",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/cookies/manifest.json"
+    },
+    {
+      "id": "history",
+      "name": "Session History",
+      "description": "Opt-in visited pages log (off by default).",
+      "category": "Privacy",
+      "icon": "on-icon-clock",
+      "version": "0.2.5",
+      "defaultValue": "",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/history/manifest.json"
+    },
+    {
+      "id": "player_mini",
+      "name": "PlayerMini",
+      "description": "Pop active video into an always-on-top mini player.",
+      "category": "Media",
+      "icon": "on-icon-play",
+      "version": "0.2.5",
+      "defaultValue": "",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/player_mini/manifest.json"
+    },
+    {
+      "id": "dns_doh",
+      "name": "DNS over HTTPS",
+      "description": "Encrypt DNS queries (Cloudflare, Quad9, AdGuard, Custom).",
+      "category": "Network",
+      "icon": "on-icon-globe",
+      "version": "0.2.5",
+      "defaultValue": "https://cloudflare-dns.com/dns-query",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/dns_doh/manifest.json"
+    },
+    {
+      "id": "vpn_proxy",
+      "name": "VPN Proxy",
+      "description": "Route browser traffic via local SOCKS5 / HTTP / WARP tunnel.",
+      "category": "Network",
+      "icon": "on-icon-lock",
+      "version": "0.2.5",
+      "defaultValue": "socks5://127.0.0.1:1080",
+      "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/vpn_proxy/manifest.json"
+    }
+  ]
+}
