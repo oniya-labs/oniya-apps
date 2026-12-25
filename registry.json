@@ -59,7 +59,7 @@
       "description": "Route browser traffic via local SOCKS5 / HTTP / WARP tunnel.",
       "category": "Network",
       "icon": "on-icon-lock",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "defaultValue": "socks5://127.0.0.1:1080",
       "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/vpn_proxy/manifest.json"
     },

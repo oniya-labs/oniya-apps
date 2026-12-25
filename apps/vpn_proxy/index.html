@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en" data-on-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/assets/oniya.css" />
+  <link rel="stylesheet" href="/assets/oniya-themes.css" />
+  <link rel="stylesheet" href="/assets/oniya-icons-full-duotone.css" />
+  <title>VPN Proxy</title>
+  <style>
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/dm-sans-400.woff2") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/dm-sans-500.woff2") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/dm-sans-600.woff2") format("woff2"); }
+    :root {
+      --br-strip: #111318;
+      --br-bar: #181b22;
+      --br-card: #14171d;
+      --br-omni: #232730;
+      --br-border: var(--on-border, rgba(255,255,255,0.08));
+      --br-border-strong: rgba(255,255,255,0.14);
+      --br-fg: var(--on-fg, #f1f5f9);
+      --br-muted: var(--on-fg-muted, #94a3b8);
+      --br-accent: var(--on-accent, #3b82f6);
+      --br-accent-fg: var(--on-accent-fg, #ffffff);
+      --br-hover: rgba(255,255,255,0.07);
+    }
+    html[data-on-theme="light"] {
+      --br-strip: #eef0f3;
+      --br-bar: #ffffff;
+      --br-card: #f8fafc;
+      --br-omni: #f1f3f5;
+      --br-border: rgba(15,23,42,0.09);
+      --br-border-strong: rgba(15,23,42,0.16);
+      --br-fg: #0f172a;
+      --br-muted: #64748b;
+      --br-accent: #2563eb;
+      --br-hover: rgba(15,23,42,0.06);
+    }
+    html[data-accent="none"] { --br-accent: #64748b; --br-accent-fg: #ffffff; }
+    html[data-accent="zinc"] { --br-accent: #52525b; --br-accent-fg: #ffffff; }
+    html[data-accent]:not([data-accent="none"]) body {
+      --br-strip: color-mix(in oklch, #111318 96%, var(--br-accent) 4%);
+      --br-bar: color-mix(in oklch, #181b22 97.5%, var(--br-accent) 2.5%);
+      --br-card: color-mix(in srgb, var(--br-bar) 72%, var(--br-strip) 28%);
+    }
+    html[data-on-theme="light"][data-accent]:not([data-accent="none"]) body {
+      --br-strip: color-mix(in oklch, #f4f6f8 96%, var(--br-accent) 4%);
+      --br-bar: color-mix(in oklch, #ffffff 98.5%, var(--br-accent) 1.5%);
+      --br-card: color-mix(in srgb, var(--br-bar) 72%, var(--br-strip) 28%);
+    }
+    html[data-on-preset] {
+      --br-strip: var(--on-bg);
+      --br-bar: var(--on-surface);
+      --br-card: color-mix(in srgb, var(--on-surface) 74%, var(--on-bg) 26%);
+      --br-omni: var(--on-surface-muted);
+      --br-border: var(--on-border);
+      --br-border-strong: color-mix(in oklch, var(--on-border) 80%, var(--on-fg) 20%);
+      --br-fg: var(--on-fg);
+      --br-muted: var(--on-fg-muted);
+      --br-accent: var(--on-accent);
+      --br-accent-fg: var(--on-accent-fg);
+      --br-hover: color-mix(in oklch, var(--on-fg) 8%, transparent);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100vh; font-family: "DM Sans", system-ui, sans-serif; background: var(--br-bar); color: var(--br-fg); overflow: hidden; }
+    body { display: flex; flex-direction: column; border: 1px solid var(--br-border-strong); }
+    button, input { font-family: inherit; }
+    #vpn-head { flex: 0 0 48px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: move; user-select: none; }
+    .vpn-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+    .vpn-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .vpn-card { padding: 14px; border-radius: 11px; background: var(--br-card); border: 1px solid var(--br-border); display: flex; flex-direction: column; gap: 10px; }
+    .vpn-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .vpn-k { font-size: 12.5px; font-weight: 600; }
+    .vpn-sub { font-size: 11.5px; color: var(--br-muted); margin-top: 2px; line-height: 1.4; }
+    .vpn-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #10b981 16%, transparent); color: #10b981; }
+    .vpn-pill.off { background: color-mix(in srgb, #94a3b8 16%, transparent); color: var(--br-muted); }
+    .vpn-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vpn-preset { border: 1px solid var(--br-border); background: var(--br-bar); color: var(--br-muted); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: border-color 120ms ease, color 120ms ease, background 120ms ease; }
+    .vpn-preset:hover { border-color: var(--br-border-strong); color: var(--br-fg); }
+    .vpn-preset[data-active="true"] { background: var(--br-accent); border-color: var(--br-accent); color: var(--br-accent-fg); font-weight: 600; }
+    .vpn-input-row { display: flex; align-items: center; gap: 8px; }
+    #vpn-url { flex: 1; min-width: 0; height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; background: var(--br-bar); border: 1px solid var(--br-border); color: var(--br-fg); outline: none; }
+    #vpn-url:focus { border-color: var(--br-accent); }
+    .vpn-btn { height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--br-border); background: transparent; color: var(--br-fg); font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .vpn-btn:hover:not(:disabled) { background: var(--br-hover); }
+    .vpn-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .vpn-btn.primary { background: var(--br-accent); border-color: var(--br-accent); color: var(--br-accent-fg); font-weight: 600; }
+    .vpn-btn.primary:hover:not(:disabled) { opacity: 0.92; background: var(--br-accent); }
+    .vpn-btn.danger { color: #ef4444; border-color: color-mix(in srgb, #ef4444 40%, transparent); }
+    .vpn-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, #ef4444 12%, transparent); }
+    .vpn-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #vpn-test-res { font-size: 11.5px; color: var(--br-muted); min-height: 16px; }
+    #vpn-foot { flex: 0 0 32px; padding: 0 16px; border-top: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--br-muted); }
+  </style>
+  <script>
+    try {
+      var t = localStorage.getItem("on-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-on-theme", t);
+    } catch (e) {}
+    window.__syncVpnTheme = function () {
+      fetch("/api/prefs").then(function (r) { return r.json(); }).then(function (p) {
+        var d = document.documentElement;
+        d.setAttribute("data-on-theme", p.dark === false ? "light" : "dark");
+        d.setAttribute("data-accent", p.accent || "none");
+        if (["blue", "emerald", "violet", "rose", "amber"].indexOf(p.accent) >= 0) d.setAttribute("data-on-palette", p.accent);
+        else d.removeAttribute("data-on-palette");
+        if (p.preset && p.preset !== "none") d.setAttribute("data-on-preset", p.preset);
+        else d.removeAttribute("data-on-preset");
+      }).catch(function () {});
+    };
+    window.__syncVpnTheme();
+  </script>
+</head>
+<body>
+  <div id="vpn-head">
+    <div class="vpn-title">
+      <i class="on-icon on-icon-lock" style="--on-icon-size:16px;color:var(--br-accent)" aria-hidden="true"></i>
+      <span>VPN Proxy</span>
+      <span id="vpn-pill" class="vpn-pill off">Disconnected</span>
+    </div>
+    <button id="vpn-close" class="vpn-btn" type="button" style="width:28px;height:28px;padding:0;justify-content:center;border:0" title="Close (Esc)" aria-label="Close"><i class="on-icon on-icon-x" style="--on-icon-size:16px" aria-hidden="true"></i></button>
+  </div>
+  <div class="vpn-body">
+    <div class="vpn-card">
+      <div class="vpn-row">
+        <div>
+          <div class="vpn-k">SOCKS5 / HTTP Tunnel</div>
+          <div id="vpn-conn-sub" class="vpn-sub">Disconnected — traffic goes directly without an upstream proxy.</div>
+        </div>
+        <button id="vpn-connect" class="vpn-btn primary" type="button">Connect Proxy</button>
+      </div>
+    </div>
+    <div class="vpn-card">
+      <div>
+        <div class="vpn-k">Proxy Endpoint</div>
+        <div class="vpn-sub">Pick a local tunnel preset or enter <code>socks5://[user:pass@]host:port</code> or <code>http://host:port</code>.</div>
+      </div>
+      <div id="vpn-presets" class="vpn-presets"></div>
+      <div class="vpn-input-row">
+        <input id="vpn-url" type="text" placeholder="socks5://127.0.0.1:1080" spellcheck="false" />
+      </div>
+      <div class="vpn-actions">
+        <div id="vpn-test-res">Click Test Proxy to check if your tunnel port is reachable.</div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button id="vpn-test" class="vpn-btn" type="button">Test Proxy</button>
+          <button id="vpn-save" class="vpn-btn" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="vpn-foot">
+    <span id="vpn-status">Ready</span>
+    <span id="vpn-stats">0 connections</span>
+  </div>
+  <script type="module">
+    const PRESETS = [
+      ["SOCKS5 :1080", "socks5://127.0.0.1:1080"],
+      ["WARP :40000", "socks5://127.0.0.1:40000"],
+      ["Tor :9050", "socks5://127.0.0.1:9050"],
+      ["HTTP :8080", "http://127.0.0.1:8080"],
+      ["HTTP :3128", "http://127.0.0.1:3128"],
+    ];
+    const urlInp = document.getElementById("vpn-url");
+    const connBtn = document.getElementById("vpn-connect");
+    const connSub = document.getElementById("vpn-conn-sub");
+    const pill = document.getElementById("vpn-pill");
+    const statusEl = document.getElementById("vpn-status");
+    const statsEl = document.getElementById("vpn-stats");
+    const testResEl = document.getElementById("vpn-test-res");
+    const presetsEl = document.getElementById("vpn-presets");
+    presetsEl.innerHTML = PRESETS.map(([lbl, u]) => `<button class="vpn-preset" type="button" data-url="${u}">${lbl}</button>`).join("");
+
+    let isConnected = false;
+    const syncPresets = () => {
+      const cur = urlInp.value.trim();
+      presetsEl.querySelectorAll("[data-url]").forEach((b) => { b.dataset.active = String(b.dataset.url === cur); });
+    };
+    const syncConnUI = (st) => {
+      isConnected = !!(st && st.connected);
+      pill.textContent = isConnected ? "Connected" : "Disconnected";
+      pill.classList.toggle("off", !isConnected);
+      connBtn.textContent = isConnected ? "Disconnect" : "Connect Proxy";
+      connBtn.classList.toggle("primary", !isConnected);
+      connBtn.classList.toggle("danger", isConnected);
+      connSub.textContent = isConnected
+        ? "Connected — all browser traffic routes through your upstream proxy."
+        : "Disconnected — traffic goes directly without an upstream proxy.";
+      if (st) {
+        statsEl.textContent = `${st.connections || 0} connections`;
+      }
+    };
+    const load = async () => {
+      window.__syncVpnTheme && window.__syncVpnTheme();
+      const st = await fetch("/api/vpn/status").then((r) => r.json()).catch(() => null);
+      if (st) {
+        syncConnUI(st);
+        urlInp.value = st.url || "socks5://127.0.0.1:1080";
+        syncPresets();
+      }
+    };
+    window.__refreshVpn = load;
+
+    const switchProxy = async (val, label) => {
+      const wasConn = isConnected;
+      if (wasConn) {
+        statusEl.textContent = "Disconnecting current proxy...";
+        await fetch("/api/vpn/connect", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ connected: false }),
+        }).catch(() => {});
+        syncConnUI({ connected: false, connections: 0 });
+      }
+      statusEl.textContent = wasConn ? `Connecting to ${label || "proxy"}...` : "Saving...";
+      const r = await fetch("/api/vpn/connect", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ connected: wasConn, url: val }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        testResEl.style.color = "#ef4444";
+        testResEl.textContent = (data && data.error) || "Invalid proxy URL.";
+        statusEl.textContent = "Validation failed";
+        return false;
+      }
+      await load();
+      testResEl.style.color = "#10b981";
+      testResEl.textContent = wasConn ? `Reconnected to ${label || "proxy"}.` : "Proxy saved.";
+      statusEl.textContent = wasConn ? "Proxy connected (live)" : "Saved (disconnected)";
+      return true;
+    };
+
+    presetsEl.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-url]");
+      if (!b) return;
+      const nextUrl = b.dataset.url;
+      const changed = urlInp.value.trim() !== nextUrl;
+      urlInp.value = nextUrl;
+      syncPresets();
+      if (isConnected && changed) {
+        await switchProxy(nextUrl, b.textContent);
+      }
+    });
+    urlInp.addEventListener("input", syncPresets);
+
+    connBtn.addEventListener("click", async () => {
+      const next = !isConnected;
+      const val = urlInp.value.trim();
+      connBtn.disabled = true;
+      statusEl.textContent = next ? "Connecting proxy..." : "Disconnecting...";
+      try {
+        const r = await fetch("/api/vpn/connect", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ connected: next, url: val }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          testResEl.style.color = "#ef4444";
+          testResEl.textContent = (data && data.error) || "Invalid proxy URL.";
+          statusEl.textContent = "Failed";
+        } else {
+          await load();
+          statusEl.textContent = next ? "Proxy connected (live)" : "Disconnected (live)";
+        }
+      } finally {
+        connBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("vpn-test").addEventListener("click", async () => {
+      const btn = document.getElementById("vpn-test");
+      const url = urlInp.value.trim();
+      btn.disabled = true;
+      testResEl.style.color = "var(--br-muted)";
+      testResEl.textContent = "Testing proxy handshake...";
+      try {
+        const res = await fetch("/api/vpn/test", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url }),
+        }).then((r) => r.json());
+        if (res && res.ok) {
+          testResEl.style.color = "#10b981";
+          testResEl.textContent = `Reachable (${res.scheme}) · ${res.ms} ms`;
+        } else {
+          testResEl.style.color = "#ef4444";
+          testResEl.textContent = (res && res.error) || "Proxy unreachable.";
+        }
+      } catch {
+        testResEl.style.color = "#ef4444";
+        testResEl.textContent = "Failed to test proxy.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("vpn-save").addEventListener("click", async () => {
+      const btn = document.getElementById("vpn-save");
+      const val = urlInp.value.trim();
+      btn.disabled = true;
+      try {
+        await switchProxy(val, "custom proxy");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("vpn-close").addEventListener("click", () => fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}));
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}); });
+    const head = document.getElementById("vpn-head");
+    let drag = null, pend = { x: 0, y: 0 }, busy = false;
+    const flush = () => {
+      if (busy || (!pend.x && !pend.y)) return;
+      const { x, y } = pend; pend = { x: 0, y: 0 }; busy = true;
+      fetch("/api/modal/move?dx=" + x + "&dy=" + y, { method: "POST" }).catch(() => {}).finally(() => { busy = false; flush(); });
+    };
+    head.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = { x: e.screenX, y: e.screenY }; head.setPointerCapture(e.pointerId); });
+    head.addEventListener("pointermove", (e) => { if (!drag) return; pend.x += e.screenX - drag.x; pend.y += e.screenY - drag.y; drag = { x: e.screenX, y: e.screenY }; flush(); });
+    head.addEventListener("pointerup", () => { drag = null; });
+    load();
+  </script>
+</body>
+</html>

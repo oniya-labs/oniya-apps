@@ -1,7 +1,7 @@
 {
   "id": "vpn_proxy",
   "name": "VPN Proxy",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "category": "Network",
   "icon": "on-icon-lock",
   "runtime": "oniya-host",
@@ -9,5 +9,11 @@
     "proxy-server": "{{value}}"
   },
   "capabilities": ["chromium.switch:proxy-server"],
-  "defaultValue": "socks5://127.0.0.1:1080"
+  "defaultValue": "socks5://127.0.0.1:1080",
+  "modal": {
+    "width": 560,
+    "height": 420,
+    "refresh": "window.__refreshVpn && window.__refreshVpn();"
+  },
+  "entry": "index.html"
 }
