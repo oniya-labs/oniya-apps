@@ -155,9 +155,14 @@
   <script type="module">
     const PRESETS = [
       ["Cloudflare", "https://cloudflare-dns.com/dns-query"],
-      ["AdGuard", "https://dns.adguard-dns.com/dns-query"],
-      ["Google", "https://dns.google/dns-query"],
+      ["Cloudflare Security", "https://security.cloudflare-dns.com/dns-query"],
       ["Cloudflare Family", "https://family.cloudflare-dns.com/dns-query"],
+      ["AdGuard", "https://dns.adguard-dns.com/dns-query"],
+      ["AdGuard Family", "https://family.adguard-dns.com/dns-query"],
+      ["Google", "https://dns.google/dns-query"],
+      ["Control D (Ads)", "https://freedns.controld.com/p2"],
+      ["OpenDNS", "https://doh.opendns.com/dns-query"],
+      ["CleanBrowsing", "https://doh.cleanbrowsing.org/doh/security-filter/"],
     ];
     const urlInp = document.getElementById("dns-url");
     const connBtn = document.getElementById("dns-connect");

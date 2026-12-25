@@ -13,7 +13,7 @@
   "defaultValue": "https://cloudflare-dns.com/dns-query",
   "modal": {
     "width": 560,
-    "height": 400,
+    "height": 430,
     "refresh": "window.__refreshDns && window.__refreshDns();"
   },
   "entry": "index.html"
