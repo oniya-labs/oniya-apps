@@ -4,7 +4,10 @@
   "version": "0.2.5",
   "category": "Network",
   "icon": "on-icon-lock",
-  "runtime": "oniya-rust",
+  "runtime": "oniya-host",
+  "switches": {
+    "proxy-server": "{{value}}"
+  },
   "capabilities": ["chromium.switch:proxy-server"],
   "defaultValue": "socks5://127.0.0.1:1080"
 }

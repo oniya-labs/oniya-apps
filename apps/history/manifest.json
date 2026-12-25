@@ -4,8 +4,14 @@
   "version": "0.2.5",
   "category": "Privacy",
   "icon": "on-icon-clock",
-  "runtime": "oniya-rust",
+  "runtime": "oniya-host",
   "entry": "index.html",
+  "recordLoad": true,
+  "modal": {
+    "width": 680,
+    "height": 480,
+    "refresh": "window.__refreshHistory && window.__refreshHistory();"
+  },
   "capabilities": ["tab.onLoadEnd"],
   "defaultValue": ""
 }

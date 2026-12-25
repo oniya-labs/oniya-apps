@@ -1,0 +1,1 @@
+(()=>{const el=document.documentElement;console.log("__ONIYA_FULL__:"+JSON.stringify({w:Math.max(el.scrollWidth||0,window.innerWidth||800),h:Math.max(el.scrollHeight||0,window.innerHeight||600)}));})();

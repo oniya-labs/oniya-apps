@@ -4,7 +4,11 @@
   "version": "0.2.5",
   "category": "Network",
   "icon": "on-icon-globe",
-  "runtime": "oniya-rust",
+  "runtime": "oniya-host",
+  "switches": {
+    "dns-over-https-mode": "secure",
+    "dns-over-https-templates": "{{value}}"
+  },
   "capabilities": ["chromium.switch:dns-over-https-mode", "chromium.switch:dns-over-https-templates"],
   "defaultValue": "https://cloudflare-dns.com/dns-query"
 }

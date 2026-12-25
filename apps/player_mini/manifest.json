@@ -4,7 +4,8 @@
   "version": "0.2.5",
   "category": "Media",
   "icon": "on-icon-play",
-  "runtime": "oniya-rust",
+  "runtime": "oniya-host",
+  "script": "script.js",
   "capabilities": ["dom.pictureInPicture"],
   "defaultValue": ""
 }

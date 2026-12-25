@@ -4,8 +4,14 @@
   "version": "0.2.5",
   "category": "Privacy",
   "icon": "on-icon-shield-check",
-  "runtime": "oniya-rust",
+  "runtime": "oniya-host",
   "entry": "index.html",
+  "preRun": "cookies_refresh",
+  "modal": {
+    "width": 640,
+    "height": 460,
+    "refresh": "window.__refreshCookies && window.__refreshCookies();"
+  },
   "capabilities": ["cef.cookieManager"],
   "defaultValue": ""
 }
