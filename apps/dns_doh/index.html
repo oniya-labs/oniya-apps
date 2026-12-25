@@ -73,7 +73,7 @@
     .dns-k { font-size: 12.5px; font-weight: 600; }
     .dns-sub { font-size: 11.5px; color: var(--br-muted); margin-top: 2px; line-height: 1.4; }
     .dns-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #10b981 16%, transparent); color: #10b981; }
-    .dns-pill.off { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #f59e0b; }
+    .dns-pill.off { background: color-mix(in srgb, #94a3b8 16%, transparent); color: var(--br-muted); }
     .dns-presets { display: flex; flex-wrap: wrap; gap: 6px; }
     .dns-preset { border: 1px solid var(--br-border); background: var(--br-bar); color: var(--br-muted); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: border-color 120ms ease, color 120ms ease, background 120ms ease; }
     .dns-preset:hover { border-color: var(--br-border-strong); color: var(--br-fg); }
@@ -86,6 +86,8 @@
     .dns-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .dns-btn.primary { background: var(--br-accent); border-color: var(--br-accent); color: var(--br-accent-fg); font-weight: 600; }
     .dns-btn.primary:hover:not(:disabled) { opacity: 0.92; background: var(--br-accent); }
+    .dns-btn.danger { color: #ef4444; border-color: color-mix(in srgb, #ef4444 40%, transparent); }
+    .dns-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, #ef4444 12%, transparent); }
     .dns-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     #dns-test-res { font-size: 11.5px; color: var(--br-muted); min-height: 16px; }
     #dns-foot { flex: 0 0 32px; padding: 0 16px; border-top: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--br-muted); }
@@ -114,7 +116,7 @@
     <div class="dns-title">
       <i class="on-icon on-icon-globe" style="--on-icon-size:16px;color:var(--br-accent)" aria-hidden="true"></i>
       <span>DNS over HTTPS</span>
-      <span id="dns-pill" class="dns-pill">Loading...</span>
+      <span id="dns-pill" class="dns-pill off">Disconnected</span>
     </div>
     <button id="dns-close" class="dns-btn" type="button" style="width:28px;height:28px;padding:0;justify-content:center;border:0" title="Close (Esc)" aria-label="Close"><i class="on-icon on-icon-x" style="--on-icon-size:16px" aria-hidden="true"></i></button>
   </div>
@@ -122,10 +124,10 @@
     <div class="dns-card">
       <div class="dns-row">
         <div>
-          <div class="dns-k">Encrypted DNS Resolution</div>
-          <div class="dns-sub">Routes hostname lookups over HTTPS using Chromium's secure DoH resolver (<code>dns_over_https.mode = secure</code>).</div>
+          <div class="dns-k">Encrypted DNS Tunnel</div>
+          <div id="dns-conn-sub" class="dns-sub">Disconnected — browser uses your system DNS until you connect.</div>
         </div>
-        <input id="dns-enabled" class="on-switch" type="checkbox" aria-label="Enable DNS over HTTPS" />
+        <button id="dns-connect" class="dns-btn primary" type="button">Connect DNS</button>
       </div>
     </div>
     <div class="dns-card">
@@ -141,48 +143,59 @@
         <div id="dns-test-res">Click Test DoH to verify live RFC 8484 resolution.</div>
         <div style="display:flex;gap:6px;flex-shrink:0">
           <button id="dns-test" class="dns-btn" type="button">Test DoH</button>
-          <button id="dns-save" class="dns-btn primary" type="button">Save &amp; Apply</button>
+          <button id="dns-save" class="dns-btn" type="button">Save</button>
         </div>
       </div>
     </div>
   </div>
   <div id="dns-foot">
     <span id="dns-status">Ready</span>
-    <span>Applies live · No restart needed</span>
+    <span id="dns-stats">0 queries · 0 cached</span>
   </div>
   <script type="module">
     const PRESETS = [
       ["Cloudflare", "https://cloudflare-dns.com/dns-query"],
-      ["Quad9", "https://dns.quad9.net/dns-query"],
       ["AdGuard", "https://dns.adguard-dns.com/dns-query"],
       ["Google", "https://dns.google/dns-query"],
       ["Cloudflare Family", "https://family.cloudflare-dns.com/dns-query"],
     ];
     const urlInp = document.getElementById("dns-url");
-    const chk = document.getElementById("dns-enabled");
+    const connBtn = document.getElementById("dns-connect");
+    const connSub = document.getElementById("dns-conn-sub");
     const pill = document.getElementById("dns-pill");
     const statusEl = document.getElementById("dns-status");
+    const statsEl = document.getElementById("dns-stats");
     const testResEl = document.getElementById("dns-test-res");
     const presetsEl = document.getElementById("dns-presets");
     presetsEl.innerHTML = PRESETS.map(([lbl, u]) => `<button class="dns-preset" type="button" data-url="${u}">${lbl}</button>`).join("");
 
+    let isConnected = false;
     const syncPresets = () => {
       const cur = urlInp.value.trim();
       presetsEl.querySelectorAll("[data-url]").forEach((b) => { b.dataset.active = String(b.dataset.url === cur); });
     };
-    const syncPill = (enabled) => {
-      pill.textContent = enabled ? "Encrypted" : "Disabled";
-      pill.classList.toggle("off", !enabled);
+    const syncConnUI = (st) => {
+      isConnected = !!(st && st.connected);
+      pill.textContent = isConnected ? "Connected" : "Disconnected";
+      pill.classList.toggle("off", !isConnected);
+      connBtn.textContent = isConnected ? "Disconnect" : "Connect DNS";
+      connBtn.classList.toggle("primary", !isConnected);
+      connBtn.classList.toggle("danger", isConnected);
+      connSub.textContent = isConnected
+        ? "Connected — all browser hostname lookups resolve through your DoH endpoint."
+        : "Disconnected — browser uses your system DNS until you connect.";
+      if (st) {
+        statsEl.textContent = `${st.queries || 0} queries · ${st.cacheHits || 0} cached`;
+      }
     };
     const load = async () => {
       window.__syncDnsTheme && window.__syncDnsTheme();
-      const list = await fetch("/api/plugins").then((r) => r.json()).catch(() => []);
-      const p = Array.isArray(list) ? list.find((x) => x.id === "dns_doh") : null;
-      const enabled = !!(p && p.installed && p.enabled);
-      chk.checked = enabled;
-      syncPill(enabled);
-      urlInp.value = (p && p.value) || "https://cloudflare-dns.com/dns-query";
-      syncPresets();
+      const st = await fetch("/api/dns/status").then((r) => r.json()).catch(() => null);
+      if (st) {
+        syncConnUI(st);
+        urlInp.value = st.url || "https://cloudflare-dns.com/dns-query";
+        syncPresets();
+      }
     };
     window.__refreshDns = load;
 
@@ -194,20 +207,28 @@
     });
     urlInp.addEventListener("input", syncPresets);
 
-    chk.addEventListener("change", async () => {
-      const enabled = chk.checked;
-      statusEl.textContent = enabled ? "Enabling DoH..." : "Disabling DoH...";
-      const r = await fetch("/api/plugins/toggle", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: "dns_doh", installed: true, enabled }),
-      });
-      if (r.ok) {
-        syncPill(enabled);
-        statusEl.textContent = enabled ? "DoH active (live)" : "DoH disabled (live)";
-      } else {
-        chk.checked = !enabled;
-        statusEl.textContent = "Failed to update DoH state";
+    connBtn.addEventListener("click", async () => {
+      const next = !isConnected;
+      const val = urlInp.value.trim();
+      connBtn.disabled = true;
+      statusEl.textContent = next ? "Connecting DoH tunnel..." : "Disconnecting...";
+      try {
+        const r = await fetch("/api/dns/connect", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ connected: next, url: val }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          testResEl.style.color = "#ef4444";
+          testResEl.textContent = (data && data.error) || "Invalid DoH URL.";
+          statusEl.textContent = "Failed";
+        } else {
+          await load();
+          statusEl.textContent = next ? "DoH connected (live)" : "Disconnected (live)";
+        }
+      } finally {
+        connBtn.disabled = false;
       }
     });
 
@@ -248,7 +269,7 @@
         const r = await fetch("/api/plugins/toggle", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ id: "dns_doh", installed: true, enabled: chk.checked, value: val }),
+          body: JSON.stringify({ id: "dns_doh", value: val }),
         });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
@@ -257,8 +278,8 @@
           statusEl.textContent = "Validation failed";
         } else {
           testResEl.style.color = "#10b981";
-          testResEl.textContent = "Resolver saved and applied live.";
-          statusEl.textContent = chk.checked ? "DoH active (live)" : "Saved (currently disabled)";
+          testResEl.textContent = isConnected ? "Resolver saved and applied live." : "Resolver saved.";
+          statusEl.textContent = isConnected ? "DoH connected (live)" : "Saved (disconnected)";
         }
       } finally {
         btn.disabled = false;
