@@ -49,7 +49,7 @@
       "description": "Encrypt DNS queries (Cloudflare, Quad9, AdGuard, Custom).",
       "category": "Network",
       "icon": "on-icon-globe",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "defaultValue": "https://cloudflare-dns.com/dns-query",
       "manifestUrl": "https://raw.githubusercontent.com/oniya-labs/oniya-apps/main/apps/dns_doh/manifest.json"
     },

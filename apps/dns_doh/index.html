@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-on-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/assets/oniya.css" />
+  <link rel="stylesheet" href="/assets/oniya-themes.css" />
+  <link rel="stylesheet" href="/assets/oniya-icons-full-duotone.css" />
+  <title>DNS over HTTPS</title>
+  <style>
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/dm-sans-400.woff2") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/dm-sans-500.woff2") format("woff2"); }
+    @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/dm-sans-600.woff2") format("woff2"); }
+    :root {
+      --br-strip: #111318;
+      --br-bar: #181b22;
+      --br-card: #14171d;
+      --br-omni: #232730;
+      --br-border: var(--on-border, rgba(255,255,255,0.08));
+      --br-border-strong: rgba(255,255,255,0.14);
+      --br-fg: var(--on-fg, #f1f5f9);
+      --br-muted: var(--on-fg-muted, #94a3b8);
+      --br-accent: var(--on-accent, #3b82f6);
+      --br-accent-fg: var(--on-accent-fg, #ffffff);
+      --br-hover: rgba(255,255,255,0.07);
+    }
+    html[data-on-theme="light"] {
+      --br-strip: #eef0f3;
+      --br-bar: #ffffff;
+      --br-card: #f8fafc;
+      --br-omni: #f1f3f5;
+      --br-border: rgba(15,23,42,0.09);
+      --br-border-strong: rgba(15,23,42,0.16);
+      --br-fg: #0f172a;
+      --br-muted: #64748b;
+      --br-accent: #2563eb;
+      --br-hover: rgba(15,23,42,0.06);
+    }
+    html[data-accent="none"] { --br-accent: #64748b; --br-accent-fg: #ffffff; }
+    html[data-accent="zinc"] { --br-accent: #52525b; --br-accent-fg: #ffffff; }
+    html[data-accent]:not([data-accent="none"]) body {
+      --br-strip: color-mix(in oklch, #111318 96%, var(--br-accent) 4%);
+      --br-bar: color-mix(in oklch, #181b22 97.5%, var(--br-accent) 2.5%);
+      --br-card: color-mix(in srgb, var(--br-bar) 72%, var(--br-strip) 28%);
+    }
+    html[data-on-theme="light"][data-accent]:not([data-accent="none"]) body {
+      --br-strip: color-mix(in oklch, #f4f6f8 96%, var(--br-accent) 4%);
+      --br-bar: color-mix(in oklch, #ffffff 98.5%, var(--br-accent) 1.5%);
+      --br-card: color-mix(in srgb, var(--br-bar) 72%, var(--br-strip) 28%);
+    }
+    html[data-on-preset] {
+      --br-strip: var(--on-bg);
+      --br-bar: var(--on-surface);
+      --br-card: color-mix(in srgb, var(--on-surface) 74%, var(--on-bg) 26%);
+      --br-omni: var(--on-surface-muted);
+      --br-border: var(--on-border);
+      --br-border-strong: color-mix(in oklch, var(--on-border) 80%, var(--on-fg) 20%);
+      --br-fg: var(--on-fg);
+      --br-muted: var(--on-fg-muted);
+      --br-accent: var(--on-accent);
+      --br-accent-fg: var(--on-accent-fg);
+      --br-hover: color-mix(in oklch, var(--on-fg) 8%, transparent);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100vh; font-family: "DM Sans", system-ui, sans-serif; background: var(--br-bar); color: var(--br-fg); overflow: hidden; }
+    body { display: flex; flex-direction: column; border: 1px solid var(--br-border-strong); }
+    button, input { font-family: inherit; }
+    #dns-head { flex: 0 0 48px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: move; user-select: none; }
+    .dns-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+    .dns-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .dns-card { padding: 14px; border-radius: 11px; background: var(--br-card); border: 1px solid var(--br-border); display: flex; flex-direction: column; gap: 10px; }
+    .dns-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dns-k { font-size: 12.5px; font-weight: 600; }
+    .dns-sub { font-size: 11.5px; color: var(--br-muted); margin-top: 2px; line-height: 1.4; }
+    .dns-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #10b981 16%, transparent); color: #10b981; }
+    .dns-pill.off { background: color-mix(in srgb, #f59e0b 16%, transparent); color: #f59e0b; }
+    .dns-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dns-preset { border: 1px solid var(--br-border); background: var(--br-bar); color: var(--br-muted); border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: border-color 120ms ease, color 120ms ease, background 120ms ease; }
+    .dns-preset:hover { border-color: var(--br-border-strong); color: var(--br-fg); }
+    .dns-preset[data-active="true"] { background: var(--br-accent); border-color: var(--br-accent); color: var(--br-accent-fg); font-weight: 600; }
+    .dns-input-row { display: flex; align-items: center; gap: 8px; }
+    #dns-url { flex: 1; min-width: 0; height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; background: var(--br-bar); border: 1px solid var(--br-border); color: var(--br-fg); outline: none; }
+    #dns-url:focus { border-color: var(--br-accent); }
+    .dns-btn { height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--br-border); background: transparent; color: var(--br-fg); font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .dns-btn:hover:not(:disabled) { background: var(--br-hover); }
+    .dns-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .dns-btn.primary { background: var(--br-accent); border-color: var(--br-accent); color: var(--br-accent-fg); font-weight: 600; }
+    .dns-btn.primary:hover:not(:disabled) { opacity: 0.92; background: var(--br-accent); }
+    .dns-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #dns-test-res { font-size: 11.5px; color: var(--br-muted); min-height: 16px; }
+    #dns-foot { flex: 0 0 32px; padding: 0 16px; border-top: 1px solid var(--br-border); background: var(--br-strip); display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--br-muted); }
+  </style>
+  <script>
+    try {
+      var t = localStorage.getItem("on-theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-on-theme", t);
+    } catch (e) {}
+    window.__syncDnsTheme = function () {
+      fetch("/api/prefs").then(function (r) { return r.json(); }).then(function (p) {
+        var d = document.documentElement;
+        d.setAttribute("data-on-theme", p.dark === false ? "light" : "dark");
+        d.setAttribute("data-accent", p.accent || "none");
+        if (["blue", "emerald", "violet", "rose", "amber"].indexOf(p.accent) >= 0) d.setAttribute("data-on-palette", p.accent);
+        else d.removeAttribute("data-on-palette");
+        if (p.preset && p.preset !== "none") d.setAttribute("data-on-preset", p.preset);
+        else d.removeAttribute("data-on-preset");
+      }).catch(function () {});
+    };
+    window.__syncDnsTheme();
+  </script>
+</head>
+<body>
+  <div id="dns-head">
+    <div class="dns-title">
+      <i class="on-icon on-icon-globe" style="--on-icon-size:16px;color:var(--br-accent)" aria-hidden="true"></i>
+      <span>DNS over HTTPS</span>
+      <span id="dns-pill" class="dns-pill">Loading...</span>
+    </div>
+    <button id="dns-close" class="dns-btn" type="button" style="width:28px;height:28px;padding:0;justify-content:center;border:0" title="Close (Esc)" aria-label="Close"><i class="on-icon on-icon-x" style="--on-icon-size:16px" aria-hidden="true"></i></button>
+  </div>
+  <div class="dns-body">
+    <div class="dns-card">
+      <div class="dns-row">
+        <div>
+          <div class="dns-k">Encrypted DNS Resolution</div>
+          <div class="dns-sub">Routes hostname lookups over HTTPS using Chromium's secure DoH resolver (<code>dns_over_https.mode = secure</code>).</div>
+        </div>
+        <input id="dns-enabled" class="on-switch" type="checkbox" aria-label="Enable DNS over HTTPS" />
+      </div>
+    </div>
+    <div class="dns-card">
+      <div>
+        <div class="dns-k">Resolver Provider</div>
+        <div class="dns-sub">Pick a trusted provider or enter any custom RFC 8484 <code>https://</code> DoH template.</div>
+      </div>
+      <div id="dns-presets" class="dns-presets"></div>
+      <div class="dns-input-row">
+        <input id="dns-url" type="url" placeholder="https://cloudflare-dns.com/dns-query" spellcheck="false" />
+      </div>
+      <div class="dns-actions">
+        <div id="dns-test-res">Click Test DoH to verify live RFC 8484 resolution.</div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button id="dns-test" class="dns-btn" type="button">Test DoH</button>
+          <button id="dns-save" class="dns-btn primary" type="button">Save &amp; Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="dns-foot">
+    <span id="dns-status">Ready</span>
+    <span>Applies live · No restart needed</span>
+  </div>
+  <script type="module">
+    const PRESETS = [
+      ["Cloudflare", "https://cloudflare-dns.com/dns-query"],
+      ["Quad9", "https://dns.quad9.net/dns-query"],
+      ["AdGuard", "https://dns.adguard-dns.com/dns-query"],
+      ["Google", "https://dns.google/dns-query"],
+      ["Cloudflare Family", "https://family.cloudflare-dns.com/dns-query"],
+    ];
+    const urlInp = document.getElementById("dns-url");
+    const chk = document.getElementById("dns-enabled");
+    const pill = document.getElementById("dns-pill");
+    const statusEl = document.getElementById("dns-status");
+    const testResEl = document.getElementById("dns-test-res");
+    const presetsEl = document.getElementById("dns-presets");
+    presetsEl.innerHTML = PRESETS.map(([lbl, u]) => `<button class="dns-preset" type="button" data-url="${u}">${lbl}</button>`).join("");
+
+    const syncPresets = () => {
+      const cur = urlInp.value.trim();
+      presetsEl.querySelectorAll("[data-url]").forEach((b) => { b.dataset.active = String(b.dataset.url === cur); });
+    };
+    const syncPill = (enabled) => {
+      pill.textContent = enabled ? "Encrypted" : "Disabled";
+      pill.classList.toggle("off", !enabled);
+    };
+    const load = async () => {
+      window.__syncDnsTheme && window.__syncDnsTheme();
+      const list = await fetch("/api/plugins").then((r) => r.json()).catch(() => []);
+      const p = Array.isArray(list) ? list.find((x) => x.id === "dns_doh") : null;
+      const enabled = !!(p && p.installed && p.enabled);
+      chk.checked = enabled;
+      syncPill(enabled);
+      urlInp.value = (p && p.value) || "https://cloudflare-dns.com/dns-query";
+      syncPresets();
+    };
+    window.__refreshDns = load;
+
+    presetsEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-url]");
+      if (!b) return;
+      urlInp.value = b.dataset.url;
+      syncPresets();
+    });
+    urlInp.addEventListener("input", syncPresets);
+
+    chk.addEventListener("change", async () => {
+      const enabled = chk.checked;
+      statusEl.textContent = enabled ? "Enabling DoH..." : "Disabling DoH...";
+      const r = await fetch("/api/plugins/toggle", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: "dns_doh", installed: true, enabled }),
+      });
+      if (r.ok) {
+        syncPill(enabled);
+        statusEl.textContent = enabled ? "DoH active (live)" : "DoH disabled (live)";
+      } else {
+        chk.checked = !enabled;
+        statusEl.textContent = "Failed to update DoH state";
+      }
+    });
+
+    document.getElementById("dns-test").addEventListener("click", async () => {
+      const btn = document.getElementById("dns-test");
+      const url = urlInp.value.trim();
+      btn.disabled = true;
+      testResEl.style.color = "var(--br-muted)";
+      testResEl.textContent = "Testing RFC 8484 query (example.com)...";
+      try {
+        const res = await fetch("/api/dns/test", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url }),
+        }).then((r) => r.json());
+        if (res && res.ok) {
+          testResEl.style.color = "#10b981";
+          testResEl.textContent = `Verified · ${res.ms} ms` + (res.ip ? ` · ${res.ip}` : "");
+        } else {
+          testResEl.style.color = "#ef4444";
+          testResEl.textContent = (res && res.error) || "DoH test failed.";
+        }
+      } catch {
+        testResEl.style.color = "#ef4444";
+        testResEl.textContent = "Failed to reach DoH test endpoint.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("dns-save").addEventListener("click", async () => {
+      const btn = document.getElementById("dns-save");
+      const val = urlInp.value.trim();
+      btn.disabled = true;
+      statusEl.textContent = "Saving...";
+      try {
+        const r = await fetch("/api/plugins/toggle", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ id: "dns_doh", installed: true, enabled: chk.checked, value: val }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          testResEl.style.color = "#ef4444";
+          testResEl.textContent = (data && data.error) || "Invalid DoH URL.";
+          statusEl.textContent = "Validation failed";
+        } else {
+          testResEl.style.color = "#10b981";
+          testResEl.textContent = "Resolver saved and applied live.";
+          statusEl.textContent = chk.checked ? "DoH active (live)" : "Saved (currently disabled)";
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("dns-close").addEventListener("click", () => fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}));
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}); });
+    const head = document.getElementById("dns-head");
+    let drag = null, pend = { x: 0, y: 0 }, busy = false;
+    const flush = () => {
+      if (busy || (!pend.x && !pend.y)) return;
+      const { x, y } = pend; pend = { x: 0, y: 0 }; busy = true;
+      fetch("/api/modal/move?dx=" + x + "&dy=" + y, { method: "POST" }).catch(() => {}).finally(() => { busy = false; flush(); });
+    };
+    head.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; drag = { x: e.screenX, y: e.screenY }; head.setPointerCapture(e.pointerId); });
+    head.addEventListener("pointermove", (e) => { if (!drag) return; pend.x += e.screenX - drag.x; pend.y += e.screenY - drag.y; drag = { x: e.screenX, y: e.screenY }; flush(); });
+    head.addEventListener("pointerup", () => { drag = null; });
+    load();
+  </script>
+</body>
+</html>
