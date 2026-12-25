@@ -10,8 +10,8 @@
   "allowCookies": true,
   "persistCookies": true,
   "modal": {
-    "width": 640,
-    "height": 460,
+    "width": 720,
+    "height": 520,
     "refresh": "window.__refreshCookies && window.__refreshCookies();"
   },
   "capabilities": ["cef.cookieManager"],

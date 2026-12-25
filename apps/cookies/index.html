@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en" data-on-theme="light">
 <head>
-  
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="./assets/oniya.css" />
@@ -41,79 +40,217 @@
       --br-accent-fg: var(--on-accent-fg, #ffffff);
       --br-hover: rgba(15, 23, 42, 0.06);
     }
-    html[data-on-preset] {
-      --br-strip: var(--on-bg);
-      --br-bar: var(--on-surface);
-      --br-omni: var(--on-surface-muted);
-      --br-omni-hover: color-mix(in oklch, var(--on-surface-muted) 88%, var(--on-fg) 12%);
-      --br-border: var(--on-border);
-      --br-border-strong: color-mix(in oklch, var(--on-border) 80%, var(--on-fg) 20%);
-      --br-fg: var(--on-fg);
-      --br-muted: var(--on-fg-muted);
-      --br-accent: var(--on-accent);
-      --br-accent-fg: var(--on-accent-fg);
-      --br-hover: color-mix(in oklch, var(--on-fg) 8%, transparent);
-    }
     html, body { margin: 0; padding: 0; font-family: "DM Sans", var(--on-font-sans, system-ui, -apple-system, sans-serif); background: var(--br-bar); color: var(--br-fg); overflow: hidden; }
-    button, input, select, textarea { font-family: inherit; }
-    .br-icon-btn { -webkit-app-region: no-drag; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--on-radius-sm, 6px); background: transparent; color: var(--br-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background 120ms ease, color 120ms ease; }
+    button, input { font-family: inherit; }
+    .br-icon-btn { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--br-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .br-icon-btn:hover { background: var(--br-hover); color: var(--br-fg); }
     .br-icon-btn.close:hover { background: #e11d48; color: #fff; }
-  </style>
-  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);}catch(e){}window.__syncThemeFromPrefs=function(){fetch("/api/prefs").then(function(r){return r.json();}).then(function(p){var d=document.documentElement;d.setAttribute("data-on-theme",p.dark===false?"light":"dark");d.setAttribute("data-accent",p.accent||"none");if(["blue","emerald","violet","rose","amber"].indexOf(p.accent)>=0)d.setAttribute("data-on-palette",p.accent);else d.removeAttribute("data-on-palette");if(p.preset&&p.preset!=="none")d.setAttribute("data-on-preset",p.preset);else d.removeAttribute("data-on-preset");}).catch(function(){});};window.__syncThemeFromPrefs();</script>
-
-  <title>Cookies</title>
-  <style>
     body { display: flex; flex-direction: column; width: 100%; height: 100vh; border: 1px solid var(--br-border-strong); background: var(--br-bar); box-sizing: border-box; overflow: hidden; }
     #ck-head { flex: 0 0 58px; padding: 10px 14px 10px 18px; background: var(--br-strip); border-bottom: 1px solid var(--br-border); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: move; user-select: none; box-sizing: border-box; }
     .ck-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .ck-title strong { font-size: 15px; font-weight: 600; display: block; line-height: 1.2; }
     .ck-title span { font-size: 11.5px; color: var(--br-muted); display: block; }
     .ck-acts { display: flex; align-items: center; gap: 6px; }
-    #ck-list { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
-    .ck-row { background: var(--br-strip); border: 1px solid var(--br-border); border-radius: 9px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .ck-acts .on-btn { height: 28px; min-height: 28px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; }
+    .ck-bar { padding: 10px 14px 8px; border-bottom: 1px solid var(--br-border); display: flex; flex-direction: column; gap: 8px; background: var(--br-bar); }
+    .ck-search-wrap { position: relative; display: flex; align-items: center; }
+    .ck-search-wrap > i { position: absolute; left: 10px; color: var(--br-muted); pointer-events: none; }
+    #ck-search { width: 100%; height: 31px; padding: 0 10px 0 30px; font-size: 12px; border-radius: 8px; background: var(--br-strip); border: 1px solid var(--br-border); color: var(--br-fg); box-sizing: border-box; }
+    #ck-search:focus { outline: none; border-color: var(--br-accent); }
+    .ck-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ck-pill { border: 1px solid var(--br-border); background: var(--br-bar); color: var(--br-muted); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; }
+    .ck-pill[data-active="true"] { background: var(--br-accent); color: var(--br-accent-fg); border-color: transparent; font-weight: 600; }
+    #ck-list { flex: 1; overflow-y: auto; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ck-group { display: flex; flex-direction: column; gap: 5px; }
+    .ck-dom-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; font-size: 11px; font-weight: 600; color: var(--br-muted); }
+    .ck-dom-clr { border: 0; background: transparent; color: var(--br-muted); font: inherit; font-size: 11px; cursor: pointer; padding: 2px 6px; border-radius: 5px; }
+    .ck-dom-clr:hover { color: #ef4444; background: color-mix(in oklch, #ef4444 10%, transparent); }
+    .ck-card { background: color-mix(in oklch, var(--br-bar) 72%, var(--br-strip) 28%); border: 1px solid var(--br-border); border-radius: 10px; overflow: hidden; }
+    .ck-row { width: 100%; border: 0; background: transparent; color: var(--br-fg); font: inherit; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left; }
+    .ck-row:hover { background: var(--br-hover); }
     .ck-main { min-width: 0; flex: 1; }
     .ck-main strong { font-size: 12.5px; font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ck-main span { font-size: 11px; color: var(--br-muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ck-tags { display: flex; gap: 4px; flex-shrink: 0; }
+    .ck-tags { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+    .ck-tags .on-badge { font-size: 10px; padding: 2px 7px; }
+    .ck-detail { padding: 9px 12px 11px; border-top: 1px solid var(--br-border); background: var(--br-strip); display: flex; flex-direction: column; gap: 8px; font-size: 11.5px; }
+    .ck-val-box { display: flex; align-items: center; gap: 6px; background: var(--br-bar); border: 1px solid var(--br-border); border-radius: 7px; padding: 5px 8px; }
+    .ck-val-txt { flex: 1; min-width: 0; font-family: var(--on-font-mono, monospace); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--br-fg); }
+    .ck-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--br-muted); font-size: 11px; }
+    .ck-detail .on-btn { height: 24px; min-height: 24px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
   </style>
+  <script>try{var t=localStorage.getItem("on-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-on-theme",t);}catch(e){}window.__syncThemeFromPrefs=function(){fetch("/api/prefs").then(function(r){return r.json();}).then(function(p){var d=document.documentElement;d.setAttribute("data-on-theme",p.dark===false?"light":"dark");d.setAttribute("data-accent",p.accent||"none");if(["blue","emerald","violet","rose","amber"].indexOf(p.accent)>=0)d.setAttribute("data-on-palette",p.accent);else d.removeAttribute("data-on-palette");if(p.preset&&p.preset!=="none")d.setAttribute("data-on-preset",p.preset);else d.removeAttribute("data-on-preset");}).catch(function(){});};window.__syncThemeFromPrefs();</script>
+  <title>Cookies</title>
 </head>
 <body>
   <div id="ck-head">
     <div class="ck-title">
       <i class="on-icon on-icon-shield-check" style="--on-icon-size:20px;color:var(--br-accent)" aria-hidden="true"></i>
-      <div><strong>Cookies</strong><span id="ck-sub">0 cookies stored</span></div>
+      <div><strong>Cookies</strong><span id="ck-sub">0 cookies stored · Persistent storage active</span></div>
     </div>
     <div class="ck-acts">
+      <button id="ck-export" class="on-btn" data-variant="ghost" data-size="sm" type="button">Export</button>
       <button id="ck-ref" class="on-btn" data-variant="ghost" data-size="sm" type="button">Refresh</button>
       <button id="ck-clr" class="on-btn" data-variant="ghost" data-size="sm" type="button">Clear All</button>
-      <button id="ck-close" class="br-icon-btn close" style="width:32px;height:32px;border-radius:8px" type="button" title="Close (Esc)" aria-label="Close"><i class="on-icon on-icon-x" style="--on-icon-size:18px" aria-hidden="true"></i></button>
+      <button id="ck-close" class="br-icon-btn close" type="button" title="Close (Esc)" aria-label="Close"><i class="on-icon on-icon-x" style="--on-icon-size:18px" aria-hidden="true"></i></button>
     </div>
+  </div>
+  <div class="ck-bar">
+    <div class="ck-search-wrap">
+      <i class="on-icon on-icon-search" style="--on-icon-size:13px" aria-hidden="true"></i>
+      <input id="ck-search" type="text" placeholder="Search cookies by name, domain, or value..." autocomplete="off" />
+    </div>
+    <div class="ck-pills" id="ck-pills"></div>
   </div>
   <div id="ck-list"></div>
   <script type="module">
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const render = (arr) => {
-      document.getElementById("ck-sub").textContent = arr.length + " cookies in session";
-      const el = document.getElementById("ck-list");
-      if (!arr.length) { el.innerHTML = '<div style="padding:28px;text-align:center;color:var(--br-muted);font-size:12.5px">No cookies stored in this session.</div>'; return; }
-      el.innerHTML = arr.map((c) => `<div class="ck-row"><div class="ck-main"><strong>${esc(c.name)}</strong><span>${esc(c.domain)}${esc(c.path)}</span></div><div class="ck-tags">${c.secure ? '<span class="on-badge" data-variant="accent">Secure</span>' : ""}${c.httponly ? '<span class="on-badge">HttpOnly</span>' : ""}</div></div>`).join("");
+    let allCookies = [], filter = "All", query = "", activeHost = "", expandedKey = null, revealed = new Set();
+    const keyOf = (c) => c.domain + "|" + c.name + "|" + c.path;
+    const fmtExp = (ts) => ts ? new Date(ts * 1000).toLocaleString() : "Session";
+    const matchesSite = (c) => {
+      if (!activeHost) return false;
+      const d = (c.domain || "").replace(/^\./, "").toLowerCase();
+      return activeHost === d || activeHost.endsWith("." + d);
     };
+    function renderPills() {
+      const counts = {
+        All: allCookies.length,
+        "Current Site": allCookies.filter(matchesSite).length,
+        Secure: allCookies.filter((c) => c.secure).length,
+        HttpOnly: allCookies.filter((c) => c.httponly).length,
+        Session: allCookies.filter((c) => !c.expires).length,
+      };
+      document.getElementById("ck-pills").innerHTML = Object.entries(counts).map(([k, n]) =>
+        `<button class="ck-pill" type="button" data-f="${esc(k)}" data-active="${filter === k}">${esc(k)} (${n})</button>`
+      ).join("");
+    }
+    function filtered() {
+      const q = query.trim().toLowerCase();
+      return allCookies.filter((c) => {
+        if (filter === "Current Site" && !matchesSite(c)) return false;
+        if (filter === "Secure" && !c.secure) return false;
+        if (filter === "HttpOnly" && !c.httponly) return false;
+        if (filter === "Session" && c.expires) return false;
+        if (!q) return true;
+        return [c.name, c.domain, c.value].some((v) => String(v || "").toLowerCase().includes(q));
+      });
+    }
+    function render() {
+      renderPills();
+      const list = filtered();
+      document.getElementById("ck-sub").textContent = allCookies.length + " cookies stored · Persistent storage active";
+      const el = document.getElementById("ck-list");
+      if (!list.length) {
+        el.innerHTML = '<div style="padding:32px;text-align:center;color:var(--br-muted);font-size:12.5px">No matching cookies found.</div>';
+        return;
+      }
+      const groups = new Map();
+      list.forEach((c) => {
+        const d = c.domain || "(unknown)";
+        if (!groups.has(d)) groups.set(d, []);
+        groups.get(d).push(c);
+      });
+      el.innerHTML = [...groups.entries()].map(([dom, items]) => `
+        <div class="ck-group">
+          <div class="ck-dom-head">
+            <span>${esc(dom)} (${items.length})</span>
+            <button class="ck-dom-clr" type="button" data-clr-dom="${esc(dom)}">Clear domain</button>
+          </div>
+          ${items.map((c) => {
+            const k = keyOf(c);
+            const open = expandedKey === k;
+            const showVal = revealed.has(k);
+            const valText = showVal ? (c.value || "(empty)") : "•".repeat(Math.min(24, Math.max(8, (c.value || "").length)));
+            return `<div class="ck-card" data-key="${esc(k)}" data-dom="${esc(c.domain)}" data-name="${esc(c.name)}">
+              <button class="ck-row" type="button">
+                <div class="ck-main"><strong>${esc(c.name)}</strong><span>${esc(c.path)} · ${c.expires ? "Persistent" : "Session"}</span></div>
+                <div class="ck-tags">
+                  ${c.sameSite && c.sameSite !== "Default" ? `<span class="on-badge">${esc(c.sameSite)}</span>` : ""}
+                  ${c.secure ? '<span class="on-badge" data-variant="accent">Secure</span>' : ""}
+                  ${c.httponly ? '<span class="on-badge">HttpOnly</span>' : ""}
+                </div>
+              </button>
+              ${open ? `<div class="ck-detail">
+                <div class="ck-val-box">
+                  <span class="ck-val-txt">${esc(valText)}</span>
+                  <button class="on-btn ck-rev" data-variant="ghost" data-size="sm" type="button">${showVal ? "Hide" : "Reveal"}</button>
+                  <button class="on-btn ck-copy" data-variant="ghost" data-size="sm" type="button">Copy</button>
+                </div>
+                <div class="ck-meta">
+                  <span>Expires: ${esc(fmtExp(c.expires))}</span>
+                  <button class="on-btn ck-del" data-variant="ghost" data-size="sm" style="color:#ef4444" type="button">Delete</button>
+                </div>
+              </div>` : ""}
+            </div>`;
+          }).join("")}
+        </div>
+      `).join("");
+    }
     window.__refreshCookies = async () => {
       window.__syncThemeFromPrefs && window.__syncThemeFromPrefs();
+      const tabs = await fetch("/api/tabs").then((r) => r.json()).catch(() => []);
+      const act = (tabs || []).find((t) => t.active);
+      try { activeHost = act ? new URL(act.url).hostname.toLowerCase() : ""; } catch { activeHost = ""; }
       await fetch("/api/plugins/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "cookies_refresh" }) }).catch(() => {});
       setTimeout(async () => {
-        const arr = await fetch("/api/cookies").then((r) => r.json()).catch(() => []);
-        render(arr || []);
+        allCookies = await fetch("/api/cookies").then((r) => r.json()).catch(() => []);
+        render();
       }, 250);
     };
+    document.getElementById("ck-search").addEventListener("input", (e) => { query = e.target.value || ""; render(); });
+    document.getElementById("ck-pills").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; render(); } });
+    document.getElementById("ck-list").addEventListener("click", async (e) => {
+      const clrDom = e.target.closest("[data-clr-dom]");
+      if (clrDom) {
+        const domain = clrDom.dataset.clrDom;
+        await fetch("/api/cookies/clear-domain", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain }) }).catch(() => {});
+        allCookies = allCookies.filter((c) => c.domain !== domain);
+        render();
+        return;
+      }
+      const card = e.target.closest(".ck-card");
+      if (!card) return;
+      const k = card.dataset.key;
+      if (e.target.closest(".ck-rev")) {
+        if (revealed.has(k)) revealed.delete(k); else revealed.add(k);
+        render();
+      } else if (e.target.closest(".ck-copy")) {
+        const item = allCookies.find((c) => keyOf(c) === k);
+        if (item) { navigator.clipboard.writeText(item.value || "").catch(() => {}); e.target.textContent = "Copied!"; setTimeout(() => { e.target.textContent = "Copy"; }, 1200); }
+      } else if (e.target.closest(".ck-del")) {
+        const domain = card.dataset.dom, name = card.dataset.name;
+        await fetch("/api/cookies/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ domain, name }) }).catch(() => {});
+        allCookies = allCookies.filter((c) => !(c.domain === domain && c.name === name));
+        if (expandedKey === k) expandedKey = null;
+        render();
+      } else if (e.target.closest(".ck-row")) {
+        expandedKey = expandedKey === k ? null : k;
+        render();
+      }
+    });
+    document.getElementById("ck-export").addEventListener("click", async (e) => {
+      const json = JSON.stringify(filtered(), null, 2);
+      try { await navigator.clipboard.writeText(json); e.target.textContent = "Copied JSON!"; setTimeout(() => { e.target.textContent = "Export"; }, 1400); } catch {}
+    });
     document.getElementById("ck-ref").addEventListener("click", () => window.__refreshCookies());
     document.getElementById("ck-clr").addEventListener("click", async () => {
       await fetch("/api/cookies/clear", { method: "POST" }).catch(() => {});
-      render([]);
+      allCookies = [];
+      render();
     });
     document.getElementById("ck-close").addEventListener("click", () => fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}));
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") fetch("/api/action?cmd=close_modal", { method: "POST" }).catch(() => {}); });
+    const ckHead = document.getElementById("ck-head");
+    let cDrag = null, cPend = { x: 0, y: 0 }, cBusy = false;
+    const cFlush = () => {
+      if (cBusy || (!cPend.x && !cPend.y)) return;
+      const { x, y } = cPend; cPend = { x: 0, y: 0 }; cBusy = true;
+      fetch("/api/modal/move?dx=" + x + "&dy=" + y, { method: "POST" }).catch(() => {}).finally(() => { cBusy = false; cFlush(); });
+    };
+    ckHead.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; cDrag = { x: e.screenX, y: e.screenY }; ckHead.setPointerCapture(e.pointerId); });
+    ckHead.addEventListener("pointermove", (e) => { if (!cDrag) return; cPend.x += e.screenX - cDrag.x; cPend.y += e.screenY - cDrag.y; cDrag = { x: e.screenX, y: e.screenY }; cFlush(); });
+    ckHead.addEventListener("pointerup", () => { cDrag = null; });
     window.__refreshCookies();
   </script>
 </body>
