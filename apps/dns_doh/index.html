@@ -225,7 +225,8 @@
         }).then((r) => r.json());
         if (res && res.ok) {
           testResEl.style.color = "#10b981";
-          testResEl.textContent = `Verified · ${res.ms} ms` + (res.ip ? ` · ${res.ip}` : "");
+          const extra = res.ip ? ` · ${res.ip}` : (res.note ? ` · ${res.note}` : "");
+          testResEl.textContent = `Verified · ${res.ms} ms` + extra;
         } else {
           testResEl.style.color = "#ef4444";
           testResEl.textContent = (res && res.error) || "DoH test failed.";
