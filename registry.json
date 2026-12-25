@@ -15,8 +15,8 @@
     },
     {
       "id": "cookies",
-      "name": "Cookies Inspector",
-      "description": "Inspect and clear live session cookies.",
+      "name": "Cookies",
+      "description": "Enable cookie storage & persistence (0 cookies stored by default).",
       "category": "Privacy",
       "icon": "on-icon-shield-check",
       "version": "0.2.5",

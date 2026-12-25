@@ -1,12 +1,14 @@
 {
   "id": "cookies",
-  "name": "Cookies Inspector",
+  "name": "Cookies",
   "version": "0.2.5",
   "category": "Privacy",
   "icon": "on-icon-shield-check",
   "runtime": "oniya-host",
   "entry": "index.html",
   "preRun": "cookies_refresh",
+  "allowCookies": true,
+  "persistCookies": true,
   "modal": {
     "width": 640,
     "height": 460,
